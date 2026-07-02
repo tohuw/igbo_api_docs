@@ -140,6 +140,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Alternative to keyword: a JSON object whose first value is used as the search term, e.g. {\"word\":\"aka\"}. Ignored when keyword is provided.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Comma-separated list of word tags to filter by, e.g. tags=commerce,food",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -256,9 +272,10 @@
           {
             "name": "style",
             "in": "query",
-            "description": "Style for requested example sentences",
+            "description": "Filter example sentences by style",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": ["no_style", "standard", "proverb", "biblical"]
             }
           }
         ],
