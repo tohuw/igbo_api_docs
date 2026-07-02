@@ -1,0 +1,81 @@
+---
+title: 'Using the Agent Skill'
+description: 'Let AI coding agents translate and answer Igbo questions from the dataset'
+icon: 'robot'
+---
+
+The Igbo API repo ships an [Agent Skill](https://github.com/nkowaokwu/igbo_api/tree/master/.agents/skills/igbo) — a set of instructions and an offline query tool that AI coding agents such as [Claude Code](https://claude.com/claude-code) and [OpenAI Codex CLI](https://developers.openai.com/codex/skills) discover automatically when working inside the repo.
+
+LLMs have weak built-in Igbo knowledge and often invent plausible-looking words with incorrect diacritics. The skill fixes this: it makes the agent verify every word against the repo's dictionaries — 8,000+ hand-curated headwords, ~1,700 attested bilingual example sentences, 267,000 normalized lookup keys, and the Nsịbịdị dictionary — instead of answering from memory.
+
+## Step 1: Clone the Repo
+
+```bash
+git clone https://github.com/nkowaokwu/igbo_api.git
+cd igbo_api
+```
+
+## Step 2: Ask Your Agent an Igbo Question
+
+Open a skill-compatible agent (Claude Code, Codex CLI, or any tool supporting the open `SKILL.md` format) inside the repo and ask anything about Igbo:
+
+```
+Translate "Chiamaka, come play your udu!" as a sister would say it, affectionately.
+```
+
+The skill triggers automatically. On first use it compiles the JSON dictionaries in `src/dictionaries/` into a local SQLite database — this takes a few seconds and requires only Python 3.
+
+<Check>
+  The agent looks up every word, copies exact diacritics (including dot-below
+  vowels and tone marks), and reuses constructions from attested example
+  sentences rather than composing Igbo from scratch.
+</Check>
+
+<Tip>
+  The compiled database is a local, gitignored artifact. It rebuilds
+  automatically whenever the source dictionaries change — for example, after
+  you pull new data or edit a dictionary JSON file.
+</Tip>
+
+## Using the CLI Directly
+
+The skill's query tool is a plain command-line program — you can use it yourself without any AI agent:
+
+```bash
+# Igbo → English (diacritic-insensitive)
+python3 .agents/skills/igbo/scripts/igbo.py lookup ùdù
+
+# English → Igbo
+python3 .agents/skills/igbo/scripts/igbo.py en drum
+
+# Gloss a full sentence, chunk by chunk
+python3 .agents/skills/igbo/scripts/igbo.py gloss "Òbìàgèlì bì n'Àba"
+
+# Search the attested bilingual example sentences
+python3 .agents/skills/igbo/scripts/igbo.py examples market
+
+# Look up Nsịbịdị characters by symbol, pronunciation, or meaning
+python3 .agents/skills/igbo/scripts/igbo.py nsibidi mud
+```
+
+Example output:
+
+```
+$ python3 .agents/skills/igbo/scripts/igbo.py lookup ùdù
+ùdù  (NNC = noun)
+  - earthenware pot used for storing water; musical pot playing by
+    slapping a hole in the side-wall with the flat of the hand
+```
+
+## What's Inside the Skill
+
+| File | Purpose |
+| --- | --- |
+| `.agents/skills/igbo/SKILL.md` | Agent instructions: translation workflow, data trust levels, orthography, grammar crib, word-class legend |
+| `.agents/skills/igbo/scripts/igbo.py` | Zero-dependency CLI (Python 3 standard library + SQLite) |
+| `.claude/skills/igbo` | Symlink so Claude Code discovers the skill; Codex CLI reads `.agents/skills/` natively |
+
+<Tip>
+  The skill is fully offline and read-only — it never calls the hosted Igbo
+  API and needs no API key, MongoDB, or Node server.
+</Tip>

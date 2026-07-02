@@ -62,7 +62,8 @@
         "guides/firebase",
         "guides/testing",
         "guides/docker",
-        "guides/migrate"
+        "guides/migrate",
+        "guides/agent_skill"
       ]
     },
     {
